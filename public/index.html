@@ -1,82 +1,49 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlugaCidade — Alugueres na sua cidade</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlugaAqui</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
-  <header class="topo-site">
-    <div class="topo-inner">
-      <a href="index.html" class="marca-link">
-        <span class="marca-simbolo">⌂</span>
-        <span class="marca-nome">AlugaCidade</span>
-      </a>
-
-      <nav class="menu-central" aria-label="Navegação principal">
-        <a href="#secao-vitrine" class="nav-item ativo">Alugar</a>
-        <a href="../usuarios.html" class="nav-item">Anunciar</a>
-        <a href="#como-funciona" class="nav-item">Como funciona</a>
-        <button type="button" id="btn-abrir-busca" class="nav-item">
-          Buscar
-        </button>
-      </nav>
-
-      <div class="menu-direito">
-        <a href="../usuarios.html" id="btn-entrar-topo" class="btn-entrar-topo">
-          Entrar
-        </a>
-      </div>
-    </div>
+  <header class="topo">
+    <a class="logo" href="/">AlugaAqui</a>
+    <nav id="menu"></nav>
   </header>
 
   <main>
-    <section class="hero-vitrine">
-      <div class="hero-conteudo">
-        <span class="selo-local">• Disponível na sua cidade</span>
-        <h1>Alugue espaços, chácaras e bicicletas com facilidade</h1>
-        <p>
-          Consulte fotos, veja datas e horários disponíveis e fale direto com o proprietário — sem
-          complicação e sem precisar de registo para explorar.
-        </p>
+    <h1>O que você quer alugar?</h1>
+    <p>Veja o que está disponível e fale direto com o proprietário.</p>
 
-        <div class="hero-acoes">
-          <a href="#secao-vitrine" class="btn-primario">Explorar itens</a>
-          <a href="../usuarios.html" class="btn-secundario-suave">Anunciar meu item</a>
-        </div>
-      </div>
-    </section>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar por nome...">
+      <select id="filtro-categoria">
+        <option value="">Todas as categorias</option>
+      </select>
+    </div>
 
-    <section id="secao-vitrine" class="container-secao">
-      <div class="vitrine-cabecalho">
-        <div>
-          <h2>Itens disponíveis</h2>
-          <p id="contador-itens" class="sub-contador">0 itens</p>
-        </div>
+    <div id="mensagem" class="msg"></div>
+    <section id="lista" class="grade"></section>
 
-        <div class="filtros-categoria" role="group" aria-label="Filtrar por categoria">
-          <button type="button" class="filtro-btn ativo" data-categoria="todos">Todos</button>
-          <button type="button" class="filtro-btn" data-categoria="hotel">Hotéis</button>
-          <button type="button" class="filtro-btn" data-categoria="chacara">Chácaras</button>
-          <button type="button" class="filtro-btn" data-categoria="bicicleta">Bicicletas</button>
-          <button type="button" class="filtro-btn" data-categoria="outros">Outros</button>
-        </div>
-      </div>
-
-      <div id="grid-itens" class="grid-itens"></div>
-    </section>
-
-    <section id="como-funciona" class="container-secao">
-      <div class="caixa-form">
-        <h2>Como funciona para quem quer alugar</h2>
-        <p class="sub-contador">
-          Escolha uma categoria, veja os horários livres e combine diretamente com o proprietário por WhatsApp ou Instagram.
-        </p>
-      </div>
+    <section class="secao chamada cartao">
+      <h2>Aluga algo? Anuncie grátis</h2>
+      <p>Mostre seus itens e sua agenda de disponibilidade em um só lugar.</p>
+      <a class="botao btn-cheio" href="/anunciar.html">Quero anunciar</a>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <footer class="rodape">
+    <div class="conteudo">
+      <div><h4>AlugaAqui</h4><a href="/">Início</a><a href="/anunciar.html">Anunciar</a></div>
+      <div><h4>Para clientes</h4><a href="/">Ver itens disponíveis</a></div>
+      <div><h4>Para proprietários</h4><a href="/cadastro.html">Cadastrar</a><a href="/login.html">Entrar</a><a href="/painel.html">Meu painel</a></div>
+    </div>
+    <small>Projeto acadêmico da disciplina de Programação Web — UFAM/ICET.</small>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/index.js"></script>
 </body>
 </html>

@@ -1,123 +1,130 @@
 const express = require('express');
-const config = require('../config');
 const pool = require('../db/pool');
-const { ErroHttp } = require('../utils/erros');
-const datas = require('../utils/datas');
-const { paraId, validarDisponibilidade, validarStatus } = require('../utils/validacao');
-const serializar = require('../utils/serializar');
+const { exigeLogin } = require('../middlewares/auth');
 
-const router = express.Router({ mergeParams: true });
+const router = express.Router();
 
-const COLUNAS = 'id, data, hora_inicio, hora_fim, status';
-
-router.use(async (req, res, next) => {
-  const itemId = paraId(req.params.itemId);
-  const r = await pool.query('SELECT 1 FROM itens WHERE id = $1 AND usuario_id = $2', [itemId, req.usuario.id]);
-  if (!r.rowCount) throw new ErroHttp(404, 'Item não encontrado.');
-  req.itemId = itemId;
-  next();
-});
-
-router.get('/', async (req, res) => {
-  const { mes } = req.query;
-  let r;
-  if (mes !== undefined) {
-    if (!datas.mesValido(mes)) throw new ErroHttp(400, 'Mês inválido. Use AAAA-MM.');
-    const [inicio, proximo] = datas.limitesDoMes(mes);
-    r = await pool.query(
-      `SELECT ${COLUNAS} FROM disponibilidades WHERE item_id = $1 AND data >= $2::date AND data < $3::date ORDER BY data, hora_inicio NULLS FIRST`,
-      [req.itemId, inicio, proximo],
-    );
-  } else {
-    r = await pool.query(
-      `SELECT ${COLUNAS} FROM disponibilidades WHERE item_id = $1 AND data >= $2::date ORDER BY data, hora_inicio NULLS FIRST LIMIT 500`,
-      [req.itemId, datas.agora().data],
-    );
-  }
-  res.json({ disponibilidades: r.rows.map(serializar.disponibilidade) });
-});
-
-function sobrepoe(a, b) {
-  const aIni = a.hora_inicio || '00:00';
-  const aFim = a.hora_fim || '24:00';
-  const bIni = b.hora_inicio || '00:00';
-  const bFim = b.hora_fim || '24:00';
-  return aIni < bFim && aFim > bIni;
+// Confere se o item pertence ao usuário logado (RN02)
+async function itemDoUsuario(itemId, usuarioId) {
+  const r = await pool.query('SELECT id FROM itens WHERE id = $1 AND usuario_id = $2', [
+    itemId,
+    usuarioId,
+  ]);
+  return r.rows.length > 0;
 }
 
-router.post('/', async (req, res) => {
-  const d = validarDisponibilidade(req.body);
-  const dias = datas.cadaData(d.data, d.dataFim).filter((x) => !d.diasSemana || d.diasSemana.includes(x.diaSemana));
-  if (!dias.length) throw new ErroHttp(400, 'Nenhuma data do período corresponde aos dias da semana escolhidos.');
-
-  const cliente = await pool.connect();
+// GET /api/itens/:id/disponibilidades  -> agenda pública do item
+router.get('/itens/:id/disponibilidades', async (req, res) => {
   try {
-    await cliente.query('BEGIN');
-
-    const existentes = await cliente.query(
-      'SELECT data, hora_inicio, hora_fim FROM disponibilidades WHERE item_id = $1 AND data >= $2::date AND data <= $3::date',
-      [req.itemId, d.data, d.dataFim],
+    const resultado = await pool.query(
+      `SELECT id, item_id,
+              TO_CHAR(data, 'YYYY-MM-DD') AS data,
+              TO_CHAR(hora_inicio, 'HH24:MI') AS hora_inicio,
+              TO_CHAR(hora_fim, 'HH24:MI') AS hora_fim,
+              status
+       FROM disponibilidades
+       WHERE item_id = $1
+       ORDER BY data, hora_inicio NULLS FIRST`,
+      [req.params.id]
     );
-    const porDia = new Map();
-    for (const e of existentes.rows) {
-      const lista = porDia.get(e.data) || [];
-      lista.push({ hora_inicio: datas.horaCurta(e.hora_inicio), hora_fim: datas.horaCurta(e.hora_fim) });
-      porDia.set(e.data, lista);
-    }
-    const total = Number((await cliente.query('SELECT COUNT(*) AS c FROM disponibilidades WHERE item_id = $1', [req.itemId])).rows[0].c);
-
-    let criados = 0;
-    let ignorados = 0;
-    for (const { data } of dias) {
-      const novo = { hora_inicio: d.horaInicio, hora_fim: d.horaFim };
-      if ((porDia.get(data) || []).some((e) => sobrepoe(e, novo))) {
-        ignorados += 1;
-        continue;
-      }
-      if (total + criados >= config.maxDisponibilidadesPorItem) {
-        throw new ErroHttp(400, `Limite de ${config.maxDisponibilidadesPorItem} horários por item atingido. Remova horários antigos.`);
-      }
-      await cliente.query(
-        'INSERT INTO disponibilidades (item_id, data, hora_inicio, hora_fim, status) VALUES ($1, $2, $3, $4, $5)',
-        [req.itemId, data, d.horaInicio, d.horaFim, d.status],
-      );
-      criados += 1;
-    }
-
-    if (criados === 0) throw new ErroHttp(409, 'Já existe um horário que se sobrepõe a este na(s) data(s) escolhida(s).');
-    await cliente.query('COMMIT');
-    res.status(201).json({ criados, ignorados });
+    res.json(resultado.rows);
   } catch (erro) {
-    await cliente.query('ROLLBACK').catch(() => {});
-    throw erro;
-  } finally {
-    cliente.release();
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao buscar a agenda' });
   }
 });
 
-router.patch('/:dispId', async (req, res) => {
-  const dispId = paraId(req.params.dispId);
-  const status = validarStatus(req.body);
-  const r = await pool.query(
-    `UPDATE disponibilidades SET status = $1 WHERE id = $2 AND item_id = $3 RETURNING ${COLUNAS}`,
-    [status, dispId, req.itemId],
-  );
-  if (!r.rowCount) throw new ErroHttp(404, 'Horário não encontrado.');
-  res.json({ disponibilidade: serializar.disponibilidade(r.rows[0]) });
+// POST /api/itens/:id/disponibilidades  -> adiciona data/horário (só o dono)
+router.post('/itens/:id/disponibilidades', exigeLogin, async (req, res) => {
+  try {
+    const itemId = req.params.id;
+    if (!(await itemDoUsuario(itemId, req.session.usuarioId))) {
+      return res.status(403).json({ erro: 'Você não pode alterar a agenda deste item' });
+    }
+
+    const { data } = req.body;
+    const horaInicio = req.body.hora_inicio || null;
+    const horaFim = req.body.hora_fim || null;
+    const status = req.body.status === 'reservado' ? 'reservado' : 'livre';
+
+    if (!data) return res.status(400).json({ erro: 'Informe a data' });
+
+    // Hora: ou as duas, ou nenhuma (nenhuma = dia inteiro)
+    if ((horaInicio && !horaFim) || (!horaInicio && horaFim)) {
+      return res.status(400).json({ erro: 'Informe hora inicial e final, ou deixe as duas vazias' });
+    }
+    // RN04: fim depois do início
+    if (horaInicio && horaFim && horaFim <= horaInicio) {
+      return res.status(400).json({ erro: 'A hora final deve ser depois da inicial' });
+    }
+
+    // RN03: sem sobreposição no mesmo dia. Sem hora = dia inteiro (00:00 a 23:59:59).
+    const conflito = await pool.query(
+      `SELECT id FROM disponibilidades
+       WHERE item_id = $1 AND data = $2
+         AND COALESCE(hora_inicio, TIME '00:00') < COALESCE($4::time, TIME '23:59:59')
+         AND COALESCE(hora_fim, TIME '23:59:59') > COALESCE($3::time, TIME '00:00')`,
+      [itemId, data, horaInicio, horaFim]
+    );
+    if (conflito.rows.length > 0) {
+      return res.status(409).json({ erro: 'Já existe um horário que se sobrepõe a este' });
+    }
+
+    const resultado = await pool.query(
+      `INSERT INTO disponibilidades (item_id, data, hora_inicio, hora_fim, status)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [itemId, data, horaInicio, horaFim, status]
+    );
+    res.status(201).json(resultado.rows[0]);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao adicionar horário' });
+  }
 });
 
-router.delete('/', async (req, res) => {
-  const { data } = req.query;
-  if (!datas.dataValida(data)) throw new ErroHttp(400, 'Informe a data (AAAA-MM-DD).');
-  const r = await pool.query('DELETE FROM disponibilidades WHERE item_id = $1 AND data = $2::date', [req.itemId, data]);
-  res.json({ removidos: r.rowCount });
+// PUT /api/disponibilidades/:id  -> muda o status livre/reservado (só o dono)
+router.put('/disponibilidades/:id', exigeLogin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!['livre', 'reservado'].includes(status)) {
+      return res.status(400).json({ erro: 'Status inválido' });
+    }
+
+    const resultado = await pool.query(
+      `UPDATE disponibilidades d SET status = $1
+       FROM itens i
+       WHERE d.id = $2 AND d.item_id = i.id AND i.usuario_id = $3
+       RETURNING d.id, d.status`,
+      [status, req.params.id, req.session.usuarioId]
+    );
+    if (resultado.rows.length === 0) {
+      return res.status(404).json({ erro: 'Horário não encontrado' });
+    }
+    res.json(resultado.rows[0]);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao atualizar horário' });
+  }
 });
 
-router.delete('/:dispId', async (req, res) => {
-  const dispId = paraId(req.params.dispId);
-  const r = await pool.query('DELETE FROM disponibilidades WHERE id = $1 AND item_id = $2', [dispId, req.itemId]);
-  if (!r.rowCount) throw new ErroHttp(404, 'Horário não encontrado.');
-  res.status(204).end();
+// DELETE /api/disponibilidades/:id  -> remove o horário (só o dono)
+router.delete('/disponibilidades/:id', exigeLogin, async (req, res) => {
+  try {
+    const resultado = await pool.query(
+      `DELETE FROM disponibilidades d
+       USING itens i
+       WHERE d.id = $1 AND d.item_id = i.id AND i.usuario_id = $2
+       RETURNING d.id`,
+      [req.params.id, req.session.usuarioId]
+    );
+    if (resultado.rows.length === 0) {
+      return res.status(404).json({ erro: 'Horário não encontrado' });
+    }
+    res.json({ ok: true });
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao remover horário' });
+  }
 });
 
 module.exports = router;

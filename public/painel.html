@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu painel - AlugaAqui</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="/">AlugaAqui</a>
+    <nav id="menu"></nav>
+  </header>
+
+  <main>
+    <h1>Meu painel</h1>
+    <div id="mensagem" class="msg"></div>
+
+    <!-- Formulário de item (criar e editar) -->
+    <form id="form-item" class="cartao">
+      <h2 id="titulo-form">Novo item</h2>
+      <input type="hidden" id="item-id">
+
+      <div class="linha">
+        <div>
+          <label for="nome">Nome</label>
+          <input id="nome" required maxlength="100">
+        </div>
+        <div>
+          <label for="categoria">Categoria</label>
+          <select id="categoria" required></select>
+        </div>
+        <div>
+          <label for="preco">Preço (R$)</label>
+          <input id="preco" type="number" step="0.01" min="0" required>
+        </div>
+      </div>
+
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" rows="3"></textarea>
+
+      <label for="foto">Foto (JPG ou PNG, até 2 MB)</label>
+      <input id="foto" type="file" accept="image/jpeg,image/png">
+
+      <p>
+        <button type="submit" id="btn-salvar">Salvar item</button>
+        <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar edição</button>
+      </p>
+    </form>
+
+    <!-- Lista dos meus itens -->
+    <h2>Meus itens</h2>
+    <section id="lista" class="grade"></section>
+
+    <!-- Agenda do item escolhido -->
+    <section id="area-agenda" class="cartao" hidden>
+      <h2 id="titulo-agenda">Agenda</h2>
+
+      <form id="form-agenda">
+        <div class="linha">
+          <div>
+            <label for="ag-data">Data</label>
+            <input id="ag-data" type="date" required>
+          </div>
+          <div>
+            <label for="ag-inicio">Hora inicial (opcional)</label>
+            <input id="ag-inicio" type="time">
+          </div>
+          <div>
+            <label for="ag-fim">Hora final (opcional)</label>
+            <input id="ag-fim" type="time">
+          </div>
+          <div>
+            <label for="ag-status">Situação</label>
+            <select id="ag-status">
+              <option value="livre">Livre</option>
+              <option value="reservado">Reservado</option>
+            </select>
+          </div>
+        </div>
+        <p><small>Sem horário, o registro vale para o dia inteiro.</small></p>
+        <button type="submit">Adicionar à agenda</button>
+      </form>
+
+      <table class="agenda" style="margin-top:16px">
+        <thead><tr><th>Data</th><th>Horário</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody id="corpo-agenda"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/painel.js"></script>
+</body>
+</html>

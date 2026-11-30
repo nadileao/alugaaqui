@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro - AlugaAqui</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="/">AlugaAqui</a>
+    <nav id="menu"></nav>
+  </header>
+
+  <main>
+    <form id="form" class="cartao formulario-estreito">
+      <h1>Cadastro de proprietário</h1>
+
+      <label for="nome">Nome</label>
+      <input id="nome" required maxlength="100">
+
+      <label for="email">E-mail</label>
+      <input id="email" type="email" required maxlength="150">
+
+      <label for="senha">Senha (mínimo 6 caracteres)</label>
+      <input id="senha" type="password" required minlength="6">
+
+      <label for="contato">WhatsApp (com DDD) ou @instagram</label>
+      <input id="contato" required maxlength="100" placeholder="92999999999 ou @meuperfil">
+
+      <div id="mensagem" class="msg"></div>
+      <button type="submit">Cadastrar</button>
+      <p>Já tem conta? <a href="/login.html">Entrar</a></p>
+    </form>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/cadastro.js"></script>
+</body>
+</html>

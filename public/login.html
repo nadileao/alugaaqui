@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar - AlugaAqui</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="/">AlugaAqui</a>
+    <nav id="menu"></nav>
+  </header>
+
+  <main>
+    <form id="form" class="cartao formulario-estreito">
+      <h1>Entrar</h1>
+
+      <label for="email">E-mail</label>
+      <input id="email" type="email" required>
+
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" required>
+
+      <div id="mensagem" class="msg"></div>
+      <button type="submit">Entrar</button>
+      <p>Ainda não tem conta? <a href="/cadastro.html">Cadastre-se</a></p>
+    </form>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

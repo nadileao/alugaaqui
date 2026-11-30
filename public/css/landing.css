@@ -1,0 +1,45 @@
+/* Páginas de apresentação (Anunciar) e rodapé */
+.hero {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  text-align: center;
+  padding: 48px 16px;
+}
+.hero h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin-bottom: 8px; }
+.hero p { max-width: 620px; margin: 0 auto 20px; font-size: 1.1rem; }
+.hero .botao { background: #fff; color: var(--cor-hover); border-color: #fff; font-weight: 700; padding: 12px 28px; border-radius: 999px; }
+.hero .botao:hover { background: var(--cor-clara); }
+
+.secao { margin: 32px 0; }
+.secao > h2 { text-align: center; margin-bottom: 16px; }
+
+.beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.beneficios .cartao { margin-bottom: 0; }
+.beneficios h3 { color: var(--cor-texto-forte); margin-bottom: 6px; }
+
+.passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; counter-reset: passo; }
+.passos .cartao { margin-bottom: 0; position: relative; padding-top: 40px; }
+.passos .cartao::before {
+  counter-increment: passo;
+  content: counter(passo);
+  position: absolute; top: -14px; left: 16px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--cor); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.categorias-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.categorias-lista .etiqueta { background: #fff; border: 1px solid var(--borda); padding: 6px 14px; font-size: 0.95rem; }
+
+details.faq { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
+details.faq summary { cursor: pointer; font-weight: 600; }
+details.faq p { margin: 8px 0 0; }
+
+.chamada { text-align: center; }
+
+footer.rodape { background: #1f2933; color: #cfd8d4; padding: 24px 16px; margin-top: 32px; }
+footer.rodape .conteudo { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+footer.rodape h4 { color: #fff; margin: 0 0 8px; }
+footer.rodape a { color: #cfd8d4; display: block; text-decoration: none; margin-bottom: 4px; }
+footer.rodape a:hover { text-decoration: underline; }
+footer.rodape small { display: block; max-width: 1000px; margin: 16px auto 0; }
