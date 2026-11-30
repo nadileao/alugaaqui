@@ -1,18 +1,82 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aluguéis</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlugaCidade — Alugueres na sua cidade</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
-  <h1>Aluguéis</h1>
-  <nav id="menu"></nav>
-</header>
-<main id="app"></main>
+  <header class="topo-site">
+    <div class="topo-inner">
+      <a href="index.html" class="marca-link">
+        <span class="marca-simbolo">⌂</span>
+        <span class="marca-nome">AlugaCidade</span>
+      </a>
 
-<script src="js/app.js"></script>
+      <nav class="menu-central" aria-label="Navegação principal">
+        <a href="#secao-vitrine" class="nav-item ativo">Alugar</a>
+        <a href="../usuarios.html" class="nav-item">Anunciar</a>
+        <a href="#como-funciona" class="nav-item">Como funciona</a>
+        <button type="button" id="btn-abrir-busca" class="nav-item">
+          Buscar
+        </button>
+      </nav>
+
+      <div class="menu-direito">
+        <a href="../usuarios.html" id="btn-entrar-topo" class="btn-entrar-topo">
+          Entrar
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-vitrine">
+      <div class="hero-conteudo">
+        <span class="selo-local">• Disponível na sua cidade</span>
+        <h1>Alugue espaços, chácaras e bicicletas com facilidade</h1>
+        <p>
+          Consulte fotos, veja datas e horários disponíveis e fale direto com o proprietário — sem
+          complicação e sem precisar de registo para explorar.
+        </p>
+
+        <div class="hero-acoes">
+          <a href="#secao-vitrine" class="btn-primario">Explorar itens</a>
+          <a href="../usuarios.html" class="btn-secundario-suave">Anunciar meu item</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="secao-vitrine" class="container-secao">
+      <div class="vitrine-cabecalho">
+        <div>
+          <h2>Itens disponíveis</h2>
+          <p id="contador-itens" class="sub-contador">0 itens</p>
+        </div>
+
+        <div class="filtros-categoria" role="group" aria-label="Filtrar por categoria">
+          <button type="button" class="filtro-btn ativo" data-categoria="todos">Todos</button>
+          <button type="button" class="filtro-btn" data-categoria="hotel">Hotéis</button>
+          <button type="button" class="filtro-btn" data-categoria="chacara">Chácaras</button>
+          <button type="button" class="filtro-btn" data-categoria="bicicleta">Bicicletas</button>
+          <button type="button" class="filtro-btn" data-categoria="outros">Outros</button>
+        </div>
+      </div>
+
+      <div id="grid-itens" class="grid-itens"></div>
+    </section>
+
+    <section id="como-funciona" class="container-secao">
+      <div class="caixa-form">
+        <h2>Como funciona para quem quer alugar</h2>
+        <p class="sub-contador">
+          Escolha uma categoria, veja os horários livres e combine diretamente com o proprietário por WhatsApp ou Instagram.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
