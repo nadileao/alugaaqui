@@ -100,6 +100,6 @@ alugaaqui/
 
 ## Equipe
 
-- Nome 1 — matrícula
-- Nome 2 — matrícula
-- Nome 3 — matrícula
+- MARCOS DE OLIVEIRA DA SILVA
+- NÁDIA MARIA LEÃO XAVIER
+- SILVIA LETICIA MICHILES AGUIAR
