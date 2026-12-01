@@ -120,3 +120,114 @@ button.pequeno { padding: 6px 10px; font-size: 0.9rem; }
 .acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .vazio { color: #6b7873; text-align: center; padding: 24px; }
 .formulario-estreito { max-width: 420px; margin: 24px auto; }
+
+/* ============================================================
+   POLIMENTO VISUAL (só CSS, fácil de explicar)
+   ============================================================ */
+
+/* 1) Cabeçalho fixo: acompanha a rolagem da página */
+header.topo { position: sticky; top: 0; z-index: 10; }
+
+/* 2) Cartões de item: sobem um pouco e ganham sombra ao passar o mouse */
+.item-card {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: aparecer 0.4s ease both; /* 4) entrada suave */
+}
+.item-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* 3) Foto com zoom suave (a foto "cresce" dentro do cartão) */
+.item-card img { transition: transform 0.35s ease; }
+.item-card:hover img { transform: scale(1.06); }
+
+/* 4) Animação de entrada: aparece subindo levemente */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 5) Categoria como selo sobre a foto */
+.item-card .etiqueta {
+  position: absolute; top: 10px; left: 10px;
+  background: #fff; color: var(--cor-texto-forte);
+  font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* 6) Preço em destaque */
+.item-card .preco { font-size: 1.15rem; }
+
+/* 7) Campos com anel laranja ao receber o foco (clique ou Tab) */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--cor);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+}
+
+/* 8) Botões com transição suave e leve "pressionar" ao clicar */
+button, .botao { transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease; }
+button:active, .botao:active { transform: scale(0.97); }
+.botao:hover { box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35); }
+
+/* 9) Cartões de benefício e passos também reagem ao mouse */
+.beneficios .cartao, .passos .cartao { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.beneficios .cartao:hover, .passos .cartao:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* 10) Linhas da agenda destacadas ao passar o mouse */
+.agenda tbody tr:hover { background: var(--cor-clara); }
+
+/* 11) Indicador de carregamento (círculo girando) */
+.carregando {
+  grid-column: 1 / -1;
+  width: 40px; height: 40px; margin: 32px auto;
+  border: 4px solid var(--borda);
+  border-top-color: var(--cor);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* 12) Rolagem suave ao clicar em âncoras */
+html { scroll-behavior: smooth; }
+
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ============================================================
+   CALENDÁRIO DA AGENDA (calendario.js)
+   ============================================================ */
+.calendario { max-width: 420px; margin: 0 auto; }
+.cal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-semana { text-align: center; font-size: 0.8rem; font-weight: 700; color: #6b7873; padding: 4px 0; }
+
+/* Cada dia é um botão quadrado */
+.cal-grade .cal-dia {
+  aspect-ratio: 1; padding: 0; border-radius: 8px;
+  background: #fff; color: var(--texto);
+  border: 1px solid var(--borda); font-weight: 600;
+}
+.cal-grade .cal-dia:hover { background: var(--cor-clara); border-color: var(--cor); }
+.cal-grade .cal-dia.livre { background: var(--livre); color: #fff; border-color: var(--livre); }
+.cal-grade .cal-dia.livre:hover { background: #15664a; }
+.cal-grade .cal-dia.reservado { background: var(--reservado); color: #fff; border-color: var(--reservado); }
+.cal-grade .cal-dia.reservado:hover { background: #8f1e18; }
+.cal-grade .cal-dia.hoje { box-shadow: 0 0 0 2px var(--texto); }
+.cal-grade .cal-dia.sel { outline: 3px solid var(--cor); outline-offset: 1px; }
+
+/* Legenda e detalhe do dia */
+.cal-legenda { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 12px 0; font-size: 0.9rem; }
+.ponto { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.ponto.livre { background: var(--livre); }
+.ponto.reservado { background: var(--reservado); }
+.ponto.sem { background: #fff; border: 1px solid var(--borda); }
+.cal-detalhe { background: var(--cor-clara); border-radius: 8px; padding: 12px; text-align: center; }
+.cal-detalhe ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.cal-detalhe li { margin-bottom: 4px; }

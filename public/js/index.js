@@ -20,6 +20,9 @@ async function carregarItens() {
   if (selectCategoria.value) params.set('categoria', selectCategoria.value);
   if (campoBusca.value.trim()) params.set('busca', campoBusca.value.trim());
 
+  // Mostra o indicador de carregamento enquanto a API responde
+  lista.innerHTML = '<div class="carregando" aria-label="Carregando"></div>';
+
   try {
     const itens = await api('/api/itens?' + params.toString());
     mensagem.className = 'msg';
